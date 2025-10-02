@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>To-Do List </title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: url('https://images.unsplash.com/photo-1503264116251-35a269479413?auto=format&fit=crop&w=1950&q=80') no-repeat center center fixed;
+      background-size: cover;
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .todo-container {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+      width: 420px;
+      animation: fadeIn 1s ease-in-out;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #6c3483;
+    }
+
+    .input-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    input, select {
+      padding: 10px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      transition: 0.3s;
+      width: 100%;
+    }
+
+    input:focus, select:focus {
+      border-color: #9b59b6;
+      outline: none;
+      box-shadow: 0 0 8px #9b59b6;
+    }
+
+    button {
+      padding: 10px;
+      border: none;
+      background: #8e44ad;
+      color: white;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.3s;
+    }
+
+    button:hover {
+      background: #732d91;
+      transform: scale(1.05);
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 10px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    li {
+      padding: 12px;
+      background: #f9f6fb;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-direction: column;
+      animation: slideIn 0.4s ease;
+      position: relative;
+      border-left: 4px solid #9b59b6;
+    }
+
+    .task-header {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      align-items: center;
+    }
+
+    .task-header span {
+      cursor: pointer;
+      font-weight: bold;
+      color: #4a235a;
+    }
+
+    .completed span {
+      text-decoration: line-through;
+      color: gray;
+    }
+
+    .delete-btn {
+      background: #af7ac5;
+      color: white;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.3s;
+    }
+
+    .delete-btn:hover {
+      background: #884ea0;
+      transform: scale(1.1);
+    }
+
+    .task-meta {
+      font-size: 0.9em;
+      color: #5e3370;
+      margin-top: 5px;
+    }
+
+    .important {
+      border-left: 6px solid #bb8fce;
+      background: #f5eef8;
+    }
+
+    /* Animations with purple glow */
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(-20px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+
+    @keyframes slideIn {
+      from {opacity: 0; transform: translateX(-50px);}
+      to {opacity: 1; transform: translateX(0);}
+    }
+  </style>
+</head>
+<body>
+  <div class="todo-container">
+    <h2>To-Do List</h2>
+    <div class="input-row">
+      <input type="text" id="taskInput" placeholder="Enter a task...">
+      <input type="datetime-local" id="taskTime">
+      <select id="priority">
+        <option value="normal">Normal</option>
+        <option value="important">Important</option>
+      </select>
+      <button onclick="addTask()">Add Task</button>
+    </div>
+    <ul id="taskList"></ul>
+  </div>
+
+  <script>
+    function addTask() {
+      const taskInput = document.getElementById("taskInput");
+      const taskTime = document.getElementById("taskTime");
+      const priority = document.getElementById("priority");
+      const taskText = taskInput.value.trim();
+      const dueTime = taskTime.value;
+
+      if (taskText === "") return;
+
+      const li = document.createElement("li");
+      if (priority.value === "important") li.classList.add("important");
+
+      li.innerHTML = `
+        <div class="task-header">
+          <span onclick="toggleComplete(this)">${taskText}</span>
+          <button class="delete-btn" onclick="deleteTask(this)">X</button>
+        </div>
+        <div class="task-meta">
+          ${dueTime ? "⏰ Due: " + new Date(dueTime).toLocaleString() : ""}
+          ${priority.value === "important" ? "⭐ Important" : ""}
+        </div>
+      `;
+
+      document.getElementById("taskList").appendChild(li);
+      taskInput.value = "";
+      taskTime.value = "";
+
+      // Reminder check
+      if (dueTime) {
+        const reminderTime = new Date(dueTime).getTime();
+        const now = new Date().getTime();
+        const delay = reminderTime - now;
+
+        if (delay > 0) {
+          setTimeout(() => {
+            alert("⏰ Reminder: " + taskText);
+          }, delay);
+        }
+      }
+    }
+
+    function toggleComplete(task) {
+      task.parentElement.parentElement.classList.toggle("completed");
+    }
+
+    function deleteTask(button) {
+      button.parentElement.parentElement.style.animation = "fadeIn 0.4s reverse";
+      setTimeout(() => button.parentElement.parentElement.remove(), 300);
+    }
+  </script>
+</body>
+</html>
